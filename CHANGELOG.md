@@ -7,4 +7,4 @@
 - Added JWT expiry and authentication to private routes, enforced participant access, constrained socket rooms and used persisted payloads for live message delivery.
 - Added profile upload limits and format checks, removed sensitive server logs and changed startup to check MySQL before listening.
 - Added a MySQL-backed integration suite, static site verification and workflow definitions.
-- Public delivery, stable designation, media-provider validation and licensing remain subject to verification.
+- Published the project information site on GitHub Pages and adopted the MIT License for ChatterSphere. Stable designation and live media-provider validation remain pending.

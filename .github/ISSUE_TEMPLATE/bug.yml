@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a reproducible application or documentation problem
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Login or profile
+        - REST API
+        - Socket.IO or messaging
+        - PeerJS or calling
+        - MySQL
+        - Cloudinary
+        - Accessibility or responsive layout
+        - Deployment or release
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version, browser and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: Use synthetic accounts and omit tokens, private messages and personal data.
+    validations:
+      required: true

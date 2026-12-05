@@ -24,6 +24,7 @@ The Markdown guides document the supplied application and local maintenance chan
 | [Contribution record](../CONTRIBUTION_REPORT.md) | Imported source and lineage limits | — | — |
 | [Changelog](../CHANGELOG.md) | Local candidate changes and limits | — | — |
 | [Roadmap](../ROADMAP.md) | Proposed work and completion evidence | Pass | — |
+| [Authors](../AUTHORS.md) | Project ownership and license links | Pass | — |
 | [Maintainer](../MAINTAINERS.md) | Identity, ownership responsibilities and reporting | Pass | — |
 | [Support](../SUPPORT.md) | Triage and sanctioned diagnostic input | Pass | — |
 | [CDN](../CDN.md) | Version-pinned assets and delivery reference | Pass | — |

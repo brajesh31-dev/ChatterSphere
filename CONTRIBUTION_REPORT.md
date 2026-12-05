@@ -20,4 +20,3 @@ These references recover the original attribution and lineage. No historical Bra
 GitHub reports no detected license in the upstream repository, and its root has no license file. ISC labels in the package manifests alone do not establish permission to redistribute and relicense the complete application and assets under MIT. Preserve the upstream attribution and obtain written authorization or a source license covering this exact snapshot before public release. No original repository settings or contents were changed.
 
 Brajesh Kumar maintains this local derivative workspace.
-

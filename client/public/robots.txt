@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /ChatterSphere/chat
+Disallow: /ChatterSphere/profile
+Disallow: /ChatterSphere/videoplayer
+Sitemap: https://brajesh31-dev.github.io/ChatterSphere/sitemap.xml

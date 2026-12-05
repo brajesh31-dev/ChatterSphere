@@ -38,4 +38,4 @@ The Markdown guides document the supplied application and local maintenance chan
 - Chrome rendered authentic before and after sign-in screenshots. Automated sign-in accessibility checks found no violations at 1,440 and 480 pixels following contrast and landmark corrections.
 - Two isolated Chrome profiles authenticated, opened a chat, delivered a synthetic message in real time and loaded it after refresh. A local PeerServer supported two-way synthetic camera streams and hangup.
 - An isolated MySQL 8.4.13 instance supported the integration suite and fixture cleanup.
-- A successful live Cloudinary upload still requires authorized provider credentials. The public release, Pages and CDN endpoints await the redistribution decision.
+- A successful live Cloudinary upload still requires authorized provider credentials. The public release, Pages and CDN endpoints were outside the scope of this local audit.

@@ -1,11 +1,10 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "boxicons";
 import { Modal, Box, TextField, Button } from "@mui/material";
 import { Avatar, Badge, styled } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { useDispatch, useSelector } from "react-redux";
-import axios from "axios";
-import { apiUrl } from "../../services/apiJson";
+import { apiJson, apiUrl } from "../../services/apiJson";
 
 import { getgroupData } from "../App";
 import { setGroupId } from "../reduxStore/slices/socketInfo";
@@ -69,14 +68,14 @@ const handleChange = (event) => {
 
 const socket = useSelector((state)=> state.socket.socketRef)
 const handleSubmit = async()=>{
-  const res = await axios.post(`${apiUrl}/api/v1/newChat`, {
+  const res = await apiJson.post(`${apiUrl}/api/v1/newChat`, {
     groupId:`${Date.now()}`,
     userId:userdata.userId,
     Email:Email
   } )
 
   // dispatch(setGroupinfo(res.data.data));
-  socket.emit("newChat",Email);
+  socket.emit("newChat", res.data.data.groupId);
   getgroupData(userdata.userId, dispatch , socket)
   
 }
@@ -93,9 +92,9 @@ const handleSubmit = async()=>{
   }
 
   const logout = ()=>{
-    localStorage.clear()
+    localStorage.removeItem("token")
     navigate("/auth")
-    socket.emit('logout', groupIds)
+    socket.disconnect()
     dispatch(setGroupId(null))
   }
   return (

@@ -1,4 +1,4 @@
-import {React} from 'react'
+import PropTypes from "prop-types";
 import "boxicons";
 import { useFormik } from "formik";
 import { SignupSchema } from "../Schema/Schema";
@@ -24,7 +24,7 @@ const Signup = ({ setComponent, passShow, setpassShow }) => {
 
 
         } catch (error) {
-          console.log(error);
+          console.error("Signup failed", error.response?.status);
           
         }
         
@@ -190,7 +190,7 @@ const Signup = ({ setComponent, passShow, setpassShow }) => {
                 (<p className="text-red-500">{errors.ConfirmPassword}</p>) : null
           }
           </div>
-          <button type="submit" className="bg-green-400 rounded-md m-2 p-3 w-4/5">
+          <button type="submit" className="bg-green-400 text-slate-950 rounded-md m-2 p-3 w-4/5">
             Signup
           </button>
         </form>
@@ -209,4 +209,4 @@ const Signup = ({ setComponent, passShow, setpassShow }) => {
     );
   };
 
-export default Signup
+Signup.propTypes = { setComponent: PropTypes.func.isRequired, passShow: PropTypes.bool.isRequired, setpassShow: PropTypes.func.isRequired }; export default Signup

@@ -2,10 +2,6 @@ const cloudinary = require("cloudinary").v2
 
 require("dotenv").config();
 
-function isFileTypeSupported(type, supportedTypes) {
-  return supportedTypes.includes(type);
-}
-
 const uploadFileToCloudinary = async (file, folder, quality) => {
   const options = { folder };
 
@@ -13,8 +9,8 @@ const uploadFileToCloudinary = async (file, folder, quality) => {
     options.quality = quality;
   }
 
-  options.resource_type = "auto";
+  options.resource_type = "image";
   return await cloudinary.uploader.upload(file.tempFilePath, options);
 };
 
-module.exports= { uploadFileToCloudinary, isFileTypeSupported };
+module.exports= { uploadFileToCloudinary };

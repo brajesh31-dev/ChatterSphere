@@ -7,15 +7,22 @@ const {authentication} = require("../middlewares/authentication")
 const { createProfile } = require("../controllers/ProfileSetup")
 const { SingleChat, getGroupinfo, getPrevPrivateChat, deleteMessage, createMessage } = require("../controllers/SingleChatController")
 
-router.post("/signup", Signup)
+router.post("/signup", (req, res, next) => Signup(req, res).catch(next))
 router.post("/login", Login)
-router.post("/createProfile",authentication, createProfile)
+const profileUpload = require("express-fileupload")({
+  useTempFiles: true,
+  tempFileDir: require("node:os").tmpdir(),
+  limits: { files: 1, fileSize: 5 * 1024 * 1024 },
+  abortOnLimit: true,
+});
+
+router.post("/createProfile", authentication, profileUpload, createProfile);
 router.get("/getUserInfo",authentication, Userinfo)
-router.post("/newChat",SingleChat)
-router.post("/getGroupinfo",getGroupinfo)
-router.post("/createMessage",createMessage)
-router.post("/getPrevPrivateChat",getPrevPrivateChat)
-router.post("/deleteMessage",deleteMessage)
+router.post("/newChat",authentication,SingleChat)
+router.post("/getGroupinfo",authentication,getGroupinfo)
+router.post("/createMessage",authentication,createMessage)
+router.post("/getPrevPrivateChat",authentication,getPrevPrivateChat)
+router.post("/deleteMessage",authentication,deleteMessage)
 
 
 

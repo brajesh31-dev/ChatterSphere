@@ -1,119 +1,60 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import PropTypes from "prop-types";
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import CallEndIcon from '@mui/icons-material/CallEnd';
 import DuoIcon from '@mui/icons-material/Duo';
-import { setCallEnd, setCallMade, setIncommingCall } from '../reduxStore/slices/call-slice';
+import { setCallEnd, setCallMade, setIncommingCall, setIncommingPeerInstance, setMyVideoStream, setOtherVideoStream } from '../reduxStore/slices/call-slice';
 import { Avatar } from '@mui/material';
-const Video = ({callData}) => {
-  const dispatch = useDispatch()
+const Video = ({ callData }) => {
+  const dispatch = useDispatch();
   const myVideoRef = useRef(null);
-  const myVideoStream = useSelector((state)=>state.call.myVideoStream)
   const otherVideoRef = useRef(null);
-  const otherVideoStream = useSelector((state)=>state.call.otherVideoStream)
-  const incommingPeerInstance = useSelector((state)=>state.call.incommingPeerInstance)
-
-  const incommingCall = useSelector((state)=>state.call.incommingCall)
-  const callMade = useSelector((state)=>state.call.callMade)
-  const [incommingStream, setIncommingStream] = useState(null);
+  const myVideoStream = useSelector((state) => state.call.myVideoStream);
+  const otherVideoStream = useSelector((state) => state.call.otherVideoStream);
+  const connection = useSelector((state) => state.call.incommingPeerInstance);
+  const incommingCall = useSelector((state) => state.call.incommingCall);
+  const callMade = useSelector((state) => state.call.callMade);
+  const callEnd = useSelector((state) => state.call.callEnd);
   const [callAccepted, setCallAccepted] = useState(false);
-  const callEnd = useSelector((state)=>state.call.callEnd)
-  // const callData = useSelector((state)=>state.call.callData)
+
   useEffect(() => {
-    if(incommingPeerInstance){
-      setIncommingStream(incommingPeerInstance)
+    if (myVideoRef.current) myVideoRef.current.srcObject = myVideoStream;
+    if (otherVideoRef.current) otherVideoRef.current.srcObject = otherVideoStream;
+  }, [myVideoStream, otherVideoStream, callMade, callAccepted]);
+
+  const endCall = useCallback(() => {
+    connection?.close();
+    myVideoStream?.getTracks().forEach((track) => track.stop());
+    otherVideoStream?.getTracks().forEach((track) => track.stop());
+    dispatch(setIncommingPeerInstance(null));
+    dispatch(setMyVideoStream(null));
+    dispatch(setOtherVideoStream(null));
+    dispatch(setIncommingCall(false));
+    dispatch(setCallMade(false));
+    if (!callEnd) dispatch(setCallEnd(true));
+    setCallAccepted(false);
+  }, [callEnd, connection, dispatch, myVideoStream, otherVideoStream]);
+
+  useEffect(() => {
+    if (callEnd && (connection || callMade || callAccepted)) endCall();
+  }, [callAccepted, callEnd, callMade, connection, endCall]);
+
+  const acceptCall = async () => {
+    if (!connection || !navigator.mediaDevices) return;
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      connection.on("stream", (remoteStream) => dispatch(setOtherVideoStream(remoteStream)));
+      connection.on("error", () => dispatch(setCallEnd(true)));
+      connection.answer(stream);
+      dispatch(setMyVideoStream(stream));
+      setCallAccepted(true);
+      dispatch(setIncommingCall(false));
+    } catch {
+      stream?.getTracks().forEach((track) => track.stop());
+      endCall();
     }
-  }, [incommingPeerInstance])
-
-  useEffect(()=>{
-    if(incommingPeerInstance){
-      incommingPeerInstance.on("close",()=>{
-        dispatch(setCallEnd(true))
-        console.log("call ended by other user")
-
-      })
-    }
-  },[incommingPeerInstance])
-
-  useEffect(() => {
-    console.log("callmade",callMade)
-    console.log("my video ref ",myVideoRef);
-    
-  }, [callMade, myVideoRef])
-
-const setupMyVideo = ()=>{
-  if(myVideoStream){
-  if (myVideoRef.current) {
-    myVideoRef.current.srcObject = myVideoStream;
-    if (myVideoRef.current.paused || myVideoRef.current.ended) {
-      myVideoRef.current.play();
-    }}
-  }
-  
-}
-
-useEffect(() => {
-  setupMyVideo()
-}, [myVideoStream])
-
-const setupIncommingVideo = ()=>{
-  if(otherVideoStream){
-    if (otherVideoRef.current) {
-      otherVideoRef.current.srcObject = otherVideoStream;
-      if (otherVideoRef.current.paused || otherVideoRef.current.ended) {
-        otherVideoRef.current.play();
-      }
-      
-    }}
-  }
-
-  useEffect(() => {
-    setupIncommingVideo()
-  }, [otherVideoStream])
-
-
-  //function to accept the call using webrtc adn send the answer and stream 
-  const acceptCall = (incomingCall) => {
-    navigator.mediaDevices.getUserMedia({ video: true, audio: true })
-       .then((stream) => {
-         myVideoRef.current.srcObject = stream;
-         if (myVideoRef.current.paused || myVideoRef.current.ended) {
-           myVideoRef.current.play();
-         }
-         incomingCall.answer(stream);
-         incomingCall.on("stream", (remoteStream) => {
-           otherVideoRef.current.srcObject = remoteStream;
-           if (otherVideoRef.current.paused || otherVideoRef.current.ended) {
-             otherVideoRef.current.play();
-           }
-           
-         });
-       })
-       .catch((err) => {
-         console.log("Failed to get local stream", err);
-       });
-     }
-// function to end the call and stop the tracks
-     const endCall = () => {
-       setCallAccepted(false)
-       dispatch(setCallMade(false))
-       dispatch(setCallEnd(true))
-       if (myVideoRef.current && myVideoRef.current.srcObject) {
-         myVideoRef.current.srcObject.getTracks().forEach(track => track.stop());
-         myVideoRef.current.srcObject = null;
-       }
-       if (otherVideoRef.current && otherVideoRef.current.srcObject) {
-         otherVideoRef.current.srcObject.getTracks().forEach(track => track.stop());
-         otherVideoRef.current.srcObject = null;
-       }
-      
-      
-     } 
-
-     useEffect(() => {
-      if(callEnd==true){
-        endCall()
-      }
-      },[callEnd])
+  };
 
   return (
     <>
@@ -122,13 +63,13 @@ const setupIncommingVideo = ()=>{
           <div className="h-full w-full relative rounded-3xl flex items-center justify-center ring-2 ring-slate-300">
             
             <video
-              ref={otherVideoRef}
+              autoPlay playsInline ref={otherVideoRef}
               className="h-full w-full object-cover rounded-3xl"
             ></video>
           </div>
           <div className="absolute z-10 bottom-6 right-6 h-[20%] w-[20%] ring-4 ring-slate-500 rounded-3xl overflow-hidden flex items-center justify-center">
             <video
-              ref={myVideoRef}
+              autoPlay playsInline ref={myVideoRef}
               muted
               className="h-full w-full object-cover rounded-3xl"
             ></video>
@@ -149,17 +90,13 @@ const setupIncommingVideo = ()=>{
           </div>
 
         <div className="flex justify-center gap-9 w-full   mt-4  bottom-8">
-          <button
-            onClick={() => {
-              setCallAccepted(true);
-              acceptCall(incommingStream);
-              dispatch(setIncommingCall(false));
-            }}
+          <button aria-label="Accept video call"
+            onClick={acceptCall}
             className="px-4 py-2 bg-green-500 text-white rounded-full hover:bg-emerald-600 transition-all"
           >
           <DuoIcon/>
           </button>
-          <button
+          <button aria-label="End video call"
             onClick={() => {
               endCall();
             }}
@@ -173,7 +110,7 @@ const setupIncommingVideo = ()=>{
       )}
       {(callMade || callAccepted) && (
         <div className="flex justify-center mt-4 absolute bottom-8">
-          <button
+          <button aria-label="End video call"
             onClick={() => {
               endCall();
             }}
@@ -187,4 +124,4 @@ const setupIncommingVideo = ()=>{
   );
 };
 
-export default Video;
+Video.propTypes = { callData: PropTypes.shape({ groupName: PropTypes.string, groupDP: PropTypes.string }) }; export default Video;

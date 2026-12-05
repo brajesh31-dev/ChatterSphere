@@ -1,11 +1,21 @@
 const User = require("../models/Schema");
-const { where } = require("sequelize");
+function validCredentials(email, password) {
+  return typeof email === "string" && email.length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+    typeof password === "string" && Buffer.byteLength(password) <= 72;
+}
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 exports.Signup = async (req, res) => {
   const { Firstname, Lastname, Email, Password, ConfirmPassword, PhoneNumber } =
     req.body;
-  console.log(Email);
+  if (!validCredentials(Email, Password) || Password.length < 8 ||
+      typeof Firstname !== "string" || !Firstname.trim() || Firstname.length > 255 ||
+      typeof Lastname !== "string" || !Lastname.trim() || Lastname.length > 255 ||
+      typeof PhoneNumber !== "string" || !/^\+?\d{10,14}\d?$/.test(PhoneNumber)) {
+    return res.status(400).json({ success: false, message: "Invalid account details" });
+  }
+
   
   const UserExist = await User.findOne({ where: { Email } });
   if (UserExist) {
@@ -47,8 +57,8 @@ exports.Signup = async (req, res) => {
     profileSetup: userdata.profileSetup,
   };
 
-  const token = jwt.sign(payload, process.env.JWT_SECRETE);
-  console.log(token);
+  const token = jwt.sign(payload, process.env.JWT_SECRETE, { expiresIn: "12h" });
+
 
   // res.cookie("token",token)
 
@@ -69,12 +79,15 @@ exports.Signup = async (req, res) => {
 exports.Login = async (req, res) => {
   try {
     const { Email, Password } = req.body;
+    if (!validCredentials(Email, Password)) {
+      return res.status(400).json({ success: false, message: "Invalid credentials" });
+    }
 
     const UserExist = await User.findOne({ where: { Email } });
     if (!UserExist) {
       return res.json({
         success: false,
-        message: "User doesn't exist please signup first ",
+        message: "Invalid credentials",
       });
     }
 
@@ -83,7 +96,7 @@ exports.Login = async (req, res) => {
     if (!isPassCorrect) {
       return res.json({
         success: false,
-        message: "Password is incorrect",
+        message: "Invalid credentials",
       });
     }
 
@@ -95,7 +108,7 @@ exports.Login = async (req, res) => {
       profileSetup: UserExist.profileSetup,
     };
 
-    const token = jwt.sign(payload, process.env.JWT_SECRETE);
+    const token = jwt.sign(payload, process.env.JWT_SECRETE, { expiresIn: "12h" });
 
     return res.status(200).json({
       success: true,
@@ -113,7 +126,7 @@ exports.Login = async (req, res) => {
   } catch (error) {
     return res.json({
       success: false,
-      message: error.message,
+      message: "Account operation failed",
     });
   }
 };
@@ -121,9 +134,9 @@ exports.Login = async (req, res) => {
 
 exports.Userinfo = async (req,res)=>{
   try {
-    const {data} = req.body
-    const user = await User.findOne({where:{id:data.userId}})
-    user.Password=null
+    const data = req.auth
+    const user = await User.findOne({where:{id:data.userId}, attributes:{exclude:["Password"]}})
+    if (!user) return res.status(401).json({ success: false, message: "Sign in required" });
 
     res.status(200).json({
       success:true,

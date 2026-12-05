@@ -1,72 +1,60 @@
+require("dotenv").config();
 
-const express = require("express")
-const cors = require("cors")
-const app = express()
-const cloudinary = require("./config/cloudinary")
-const fileUpload = require("express-fileupload");
-const { PeerServer} = require("peer")
-//cors setup for comuniction with frontend
-require("dotenv").config()
-app.use(cors({
-    origin:  `${process.env.FRONT_END_BASEURL}`, // specify the allowed origin
-    credentials: true 
-}))
-
-app.use(express.json())
-
-
-//file upload setup for cloudinary
-app.use(fileUpload({
-    useTempFiles : true,
-    tempFileDir : '/tmp/'
-}));
-
-
-const colors = require("colors");
-// configs , dbconnect , cookieparser , environment variables
-const cookieParser = require("cookie-parser")
-app.use(cookieParser())
-
-
-cloudinary.cloudinaryConnect();
-
-
-//router setup 
-const router = require("./routers/router")
-app.use("/api/v1", router)
-
-
-
-
-
-// Creating server using socket.io 
-const {createServer}=require("http")
-
+const { createServer } = require("node:http");
+const { randomUUID } = require("node:crypto");
+const express = require("express");
+const cors = require("cors");
+const cookieParser = require("cookie-parser");
+const { PeerServer } = require("peer");
+const cloudinary = require("./config/cloudinary");
 const sequelize = require("./config/dbConnect");
+const router = require("./routers/router");
 const initializeSocket = require("./SocketIO/socket");
 
-// socket io server
-const server = createServer(app)
-initializeSocket(server)
-
-const customGenerationFunction = () =>
-	(Math.random().toString(36) + "0000000000000000000").substring(2, 18);
-
-const peerServer = PeerServer({ 
-    port: 9000, path: "/myapp",
-    generateClientId: customGenerationFunction,
+const app = express();
+app.disable("x-powered-by");
+app.use(cors({ origin: process.env.FRONT_END_BASEURL, credentials: true }));
+app.use(cookieParser());
+app.use(express.json({ limit: "32kb" }));
+app.get("/healthz", (_req, res) => res.json({ status: "ok" }));
+app.use("/api/v1", router);
+app.use((error, _req, res, _next) => {
+  const status = [400, 413].includes(error.status) ? error.status : 500;
+  const message = {
+    400: "Invalid request",
+    413: "Request is too large",
+    500: "Internal server error",
+  }[status];
+  res.status(status).json({ success: false, message });
 });
 
+const server = createServer(app);
+initializeSocket(server);
 
+function startPeerServer() {
+  if (process.env.PEER_PORT === "off") return;
+  PeerServer({
+    port: Number(process.env.PEER_PORT || 9000),
+    path: "/myapp",
+    generateClientId: randomUUID,
+  });
+}
 
-const PORT = process.env.PORT || 8000;
-server.listen(PORT, () => {
-    console.log(`server is running at port ${PORT}`.bgGreen.bold);
+async function start() {
+  if (!process.env.JWT_SECRETE || !process.env.FRONT_END_BASEURL) {
+    throw new Error("JWT_SECRETE and FRONT_END_BASEURL are required");
+  }
+
+  cloudinary.cloudinaryConnect();
+  await sequelize.authenticate();
+  await sequelize.sync();
+  const port = Number(process.env.PORT || 8000);
+  server.listen(port, () => console.log("Server listening on port", port));
+  startPeerServer();
+}
+
+start().catch(async (error) => {
+  console.error("Server startup failed. Check environment settings and MySQL connectivity.", error.name);
+  process.exitCode = 1;
+  await sequelize.close();
 });
-
-sequelize.sync({alter:true})
-   .then(()=>{
-        console.log("sync successfull".bgBlue)
-    }).catch((err)=>{
-        throw err
-    })

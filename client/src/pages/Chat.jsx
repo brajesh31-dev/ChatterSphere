@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MutatingDots } from "react-loader-spinner";
 import UserChat from "../components/UserChat";
@@ -33,15 +33,11 @@ const dispatch = useDispatch()
   const groupIds = useSelector((state) => state.group.groupIds);
   const location = useLocation();
   const groupinfo = useSelector((state) => state.group.groupinfo);
-  const [Groupinfo, setGroupInfo] = useState(null)
   const groupId = useSelector((state)=>state.socket.groupId)
   const incommingCall = useSelector((state)=>state.call.incommingCall)
   const callMade = useSelector((state)=>state.call.callMade)
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState(true);
-  const [sendId, setSendId] = useState(false);
-  const [recivedId, setRecivedId] = useState(null);
   const [display, setDisplay] = useState("hidden")
   const [upcomingM , setUM] = useState({
     content:"",
@@ -57,94 +53,27 @@ const dispatch = useDispatch()
   const [callData,setCallData] = useState(null)
 
 
-const sendPeerId = useCallback((id, online) => {
+  useEffect(() => {
+    if (!socket || !myPeerId || !Array.isArray(groupIds)) return;
+    socket.emit("sendPeerId", { peerId: myPeerId, groupIds, status: true });
+  }, [socket, myPeerId, groupIds]);
 
-  // if(socket){
-  if (Array.isArray(groupIds)) {
-    socket.emit("sendPeerId", { peerId: id, groupIds: groupIds, status: online });
-    console.log("peerid is send", id);
-  } else {
-    console.error("groupIds is not an array or is null/undefined");
-  }
-// }
-  
-  
-}, [socket, groupIds]);
-
-
-
-useEffect(() => {
-  
-  if(groupIds){
-  if(status==true && sendId==false){
-    sendPeerId(myPeerId, true);
-  }else if(status==false && sendId==true){
-    sendPeerId(myPeerId, false);
-    setSendId(false)
-  }
-}
-}, [myPeerId, groupIds, status, sendId]);
-
-
-
-useEffect(()=>{
-  if(remotePeerId){
-    dispatch(setRemotePeerIdList(remotePeerId))
-    
-  }
-},[remotePeerId, dispatch])
-
-const setPeerId = (data) => {
-  if(data.peerId!=null && data.groupId!=null){
-    if(!remotePeerId.some(peerObj => peerObj.peerId == data.peerId)){
-      if(remotePeerId.some(peerObj => peerObj.groupId == data.groupId)){
-        remotePeerId.map((peerObj, index) => {
-          if (peerObj.groupId === data.groupId) {
-            const updatedPeerObj = { ...peerObj, peerId: data.peerId };
-            setRemotePeerId(prevRemotePeerId => [
-              ...prevRemotePeerId.slice(0, index),
-              updatedPeerObj,
-              ...prevRemotePeerId.slice(index + 1)
-            ]);
-          }
-      })
-      }else{
-        setRemotePeerId(prevRemotePeerId => [...prevRemotePeerId, { peerId:data.peerId , groupId:data.groupId}])
-       
-
-      }
-
-}
-
-  if(data.status==true){
-    setSendId(true)
-    setStatus(false)
-  }else if(data.status==false){
-    setStatus(false)
-    setSendId(false)
-  }
-}
-}
-
-useEffect(() => {
-  if(recivedId!=null){
-  setPeerId(recivedId)
-}
-}, [recivedId])
+  useEffect(() => {
+    dispatch(setRemotePeerIdList(remotePeerId));
+  }, [dispatch, remotePeerId]);
 
 const wait =async ()=>{
-  await gettingData(dispatch, navigate, location, socket);
-  setLoading(false)
+  try { await gettingData(dispatch, navigate, location, socket); } finally { setLoading(false); }
 }
 
 //useeffect for socket and peerconnection to server
   useEffect(() => {
    
-    const peer =  new Peer();
+    if (!socket) return; const peer = new Peer(import.meta.env.VITE_PEER_HOST ? { host: import.meta.env.VITE_PEER_HOST, port: Number(import.meta.env.VITE_PEER_PORT || 443), path: import.meta.env.VITE_PEER_PATH || "/myapp", secure: import.meta.env.VITE_PEER_SECURE !== "false" } : undefined);
   
   
     peer.on("open", (id) => {
-      console.log(id);
+
       setMyPeerId(id);
       setpeer(peer)
  
@@ -154,7 +83,7 @@ const wait =async ()=>{
 
     if(socket){
       socket.on("connect", () => {
-        console.log("Connected to server");
+        gettingData(dispatch, navigate, location, socket).catch(() => setLoading(false));
 
 
       });
@@ -162,14 +91,14 @@ const wait =async ()=>{
         setUM(data)
       });
 
-      socket.on("receivePeerId", (data)=>{
-        
-        // console.log("groupdata", Groupdata);
-        setRecivedId(data)
-    
-      })
+      socket.on("receivePeerId", ({ peerId, groupId, status }) => {
+        setRemotePeerId((previous) => {
+          if (status) return [...previous.filter((peer) => peer.groupId !== groupId), { peerId, groupId }];
+          return previous.filter((peer) => peer.groupId !== groupId || peer.peerId !== peerId);
+        });
+      });
 
-      socket.on("newUCChat", (data) => {
+      socket.on("newUCChat", () => {
         gettingData(dispatch, navigate, location, socket);
 
       })
@@ -178,7 +107,7 @@ const wait =async ()=>{
   
       return () => {
         socket.off('connect')
-        socket.off('Recived-message')
+        socket.off('Received-message'); socket.off('receivePeerId'); peer.destroy()
         socket.off("receiveCallData")
         socket.off("newUCChat")
         
@@ -192,15 +121,15 @@ const wait =async ()=>{
 
   useEffect(() => {
     if(socket && userinfo!=null){
-    socket.emit("join-group", userinfo.Email);
+    if (groupId) socket.emit("join-group", groupId);
     }
-  },[socket, userinfo])
+  },[socket, userinfo, groupId])
 
   useEffect(() => {
     if (groupinfo && socket) {
       
       socket.on("receiveCallData", (data) => {
-        console.log("call data received", data);
+
         const Groupdata= groupinfo?.find((group)=> group?.groupId ===data?.groupId)
         setCallData(Groupdata)
       })
@@ -219,7 +148,7 @@ useEffect(() => {
       peer.on("call", (call) => {
         if (call) {
           // setincomming(true);
-          dispatch(setIncommingCall(true))
+          dispatch(setCallEnd(false)); dispatch(setIncommingCall(true));
           // setDisplay("block")
           dispatch(setIncommingPeerInstance(call));
           call.on("close",()=>{
@@ -243,11 +172,11 @@ useEffect(() => {
   //useeffect for sending the message to server
   useEffect(() => {
     if (socket && data != null) {
-      socket.emit("message", {data, groupId});
+      socket.emit("message", { data, groupId: data.groupId });
     
     }
 
-  }, [data, socket, groupId ]);
+  }, [data, socket]);
 
 
 

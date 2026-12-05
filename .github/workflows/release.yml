@@ -1,0 +1,48 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing, validated version tag
+        required: true
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.tag }}
+      PAGES_BUILD: 'true'
+      VITE_PROJECT_SITE: 'true'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci --prefix client
+      - run: npm run lint --prefix client
+      - run: npm run build --prefix client
+      - run: node scripts/check-site.mjs
+      - shell: bash
+        run: |
+          set -euo pipefail
+          tag="$RELEASE_TAG"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]
+          test "$tag" = "v$(node -p 'require("./client/package.json").version')"
+          test "$tag" = "v$(node -p 'require("./server/package.json").version')"
+          mkdir release
+          git archive --format=zip --prefix="ChatterSphere-$tag/" -o "release/ChatterSphere-$tag.zip" HEAD
+          git archive --format=tar.gz --prefix="ChatterSphere-$tag/" -o "release/ChatterSphere-$tag.tar.gz" HEAD
+          tar -C client/dist -czf "release/ChatterSphere-frontend-$tag.tar.gz" .
+          (cd release && sha256sum *.zip *.tar.gz > SHA256SUMS)
+          flags=()
+          if [[ "$tag" == v0.* || "$tag" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$tag" release/* --verify-tag --title "ChatterSphere $tag" --notes-file CHANGELOG.md "${flags[@]}"

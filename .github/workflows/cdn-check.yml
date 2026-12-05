@@ -1,0 +1,32 @@
+name: CDN verification
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag
+        required: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.tag }}
+      - shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]
+          while read -r asset expected; do
+            content_type=$(curl -fsSL --retry 4 --retry-all-errors -o "$RUNNER_TEMP/cdn-asset" -w '%{content_type}' "https://cdn.jsdelivr.net/gh/$GITHUB_REPOSITORY@$RELEASE_TAG/$asset")
+            [[ "$content_type" == "$expected"* ]]
+            cmp "$RUNNER_TEMP/cdn-asset" "$asset"
+          done <<'ASSETS'
+          client/public/chattersphere.svg image/svg+xml
+          client/public/social-preview.png image/png
+          client/public/project.css text/css
+          ASSETS

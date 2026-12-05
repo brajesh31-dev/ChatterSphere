@@ -1,4 +1,4 @@
-import React from "react";
+import PropTypes from "prop-types";
 import "boxicons";
 import axios from "axios";
 import { useFormik } from "formik";
@@ -24,7 +24,7 @@ const Login = ({ setComponent, passShow, setpassShow }) => {
 
 
     } catch (error) {
-      console.log(error);
+      console.error("Sign-in failed", error.response?.status);
     }
   };
 
@@ -49,7 +49,7 @@ const Login = ({ setComponent, passShow, setpassShow }) => {
       >
         <div className="p-2  w-full">
           <input
-            name="Email"
+            name="Email" aria-label="Email" autoComplete="email"
             type="email"
             placeholder="Email"
             value={values.Email}
@@ -65,7 +65,7 @@ const Login = ({ setComponent, passShow, setpassShow }) => {
         <div className="p-2 w-full">
           <div className="flex items-center justify-center bg-slate-800  rounded-md  p-2  w-[95%]">
             <input
-              name="Password"
+              name="Password" aria-label="Password" autoComplete="current-password"
               type={passShow ? "text" : "password"}
               placeholder="Password"
               value={values.Password}
@@ -97,13 +97,13 @@ const Login = ({ setComponent, passShow, setpassShow }) => {
             <p className="text-red-500 font-semibold">{errors.Password}</p>
           ) : null}
         </div>
-        <button type="submit" className="bg-green-400 rounded-md m-2 p-3 w-4/5">
+        <button type="submit" className="bg-green-400 text-slate-950 rounded-md m-2 p-3 w-4/5">
           Login
         </button>
       </form>
 
       <div className="flex justify-center mt-2 text-sm ">
-        <p className="pr-2">Doesn't have an account ? </p>
+        <p className="pr-2">Don&apos;t have an account? </p>
         <button
           onClick={() => {
             setComponent("Signup");
@@ -116,4 +116,4 @@ const Login = ({ setComponent, passShow, setpassShow }) => {
   );
 };
 
-export default Login;
+Login.propTypes = { setComponent: PropTypes.func.isRequired, passShow: PropTypes.bool.isRequired, setpassShow: PropTypes.func.isRequired }; export default Login;

@@ -71,9 +71,9 @@ The packages use version `0.1.0` for the local candidate. See [CHANGELOG.md](CHA
 ## Repository status
 
 <!-- CHATTERSPHERE_STATUS_START -->
-The public repository has the project description, topics and private vulnerability reporting. The source, Pages build and release remain local pending verification of redistribution rights.
+The public repository has the project description, topics and private vulnerability reporting. Deployment and release verification are tracked in GitHub Actions.
 <!-- CHATTERSPHERE_STATUS_END -->
 
 ## Attribution
 
-Brajesh Kumar maintains this workspace. All 51 original files match the upstream implementation by Abhijeet Das. The source snapshot contains ISC package metadata and no root license file. See [CONTRIBUTION_REPORT.md](CONTRIBUTION_REPORT.md) for the provenance and publication decision.
+Brajesh Kumar maintains this workspace. All 51 original files match the upstream snapshot. Brajesh Kumar confirmed ownership and explained the recorded upstream author name. The source snapshot contains ISC package metadata and no root license file. See [CONTRIBUTION_REPORT.md](CONTRIBUTION_REPORT.md) for the provenance and publication decision.

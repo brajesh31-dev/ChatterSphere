@@ -1,25 +1,15 @@
-const { red } = require("colors");
-const Sequelize = require("sequelize");
-require("dotenv").config()
-const dbName = process.env.DB_NAME;
-const hostName = process.env.DB_HOST;
-const dbPassword = process.env.DB_PASSWORD;
-const dbUser = process.env.USER;
+const { Sequelize } = require("sequelize");
 
-const sequelize = new Sequelize(dbName, dbUser,  dbPassword, {
-    host: hostName,
-    dialect:'mysql',
+require("dotenv").config();
+
+module.exports = new Sequelize(
+  process.env.DB_NAME,
+  process.env.DB_USER || process.env.USER,
+  process.env.DB_PASSWORD,
+  {
+    host: process.env.DB_HOST,
+    dialect: "mysql",
     logging: false,
-    port: process.env.DB_PORT || 8000
-});
-
-(async function runSquelize() {
-  try {
-    await sequelize.authenticate();
-    console.log("Sequelize Connection Has Been Established Successfully.".bold);
-  } catch (error) {
-    console.log("Unable to connect to the database:".red , error);
-  }
-})();
-
-module.exports = sequelize;
+    port: Number(process.env.DB_PORT || 3306),
+  },
+);

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 const VideoPlayer = () => {
   const [devices, setDevices] = useState({ videoDevices: [], audioDevices: [] });

@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
@@ -7,11 +7,11 @@ import { StyledEngineProvider } from "@mui/material"
 import {Provider} from "react-redux"
 import { store } from './reduxStore/store.jsx'
 
-createRoot(document.getElementById('root')).render(
+if (import.meta.env.VITE_PROJECT_SITE !== 'true') createRoot(document.getElementById('root')).render(
   <>
     <StyledEngineProvider injectFirst>
     <Provider store={store}>
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
     <App />
     </BrowserRouter>
     </Provider>

@@ -1,7 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Avatar } from "@mui/material";
 import EditIcon from '@mui/icons-material/Edit';
-import axios from "axios";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { apiJson, apiUrl } from "../../services/apiJson";

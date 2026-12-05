@@ -71,7 +71,14 @@ The packages use version `0.1.0` for the local candidate. See [CHANGELOG.md](CHA
 ## Repository status
 
 <!-- CHATTERSPHERE_STATUS_START -->
-The public repository has the project description, topics and private vulnerability reporting. Deployment and release verification are tracked in GitHub Actions.
+| Check | Recorded status |
+| --- | --- |
+| Reviewed source commit | `234951b7f636` |
+| Stars / forks | 0 / 0 |
+| Frontend build, backend integration, dependency audits and generated documentation site | [success](https://github.com/brajesh31-dev/ChatterSphere/actions/runs/47535714956) |
+| Pages | [success](https://github.com/brajesh31-dev/ChatterSphere/actions/runs/47535714981) |
+| Release | No published release |
+| CDN | No published release |
 <!-- CHATTERSPHERE_STATUS_END -->
 
 ## License and attribution

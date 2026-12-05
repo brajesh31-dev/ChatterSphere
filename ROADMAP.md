@@ -2,7 +2,7 @@
 
 | Priority | Proposed work | Completion evidence |
 | --- | --- | --- |
-| Release prerequisite | Establish attribution and redistribution rights for the supplied source | Documented provenance and explicit authority for the intended license |
+| Complete | Record project ownership and adopt MIT licensing | Published project ownership and root MIT License |
 | Release prerequisite | Resolve outstanding database constraints for account uniqueness and historical chat collisions | Validated migration against a representative test snapshot |
 | Backend readiness | Provision authorized TLS hosting, MySQL, Cloudinary and signaling configuration | Successful flow on the intended deployment, using disposable test accounts |
 | Session controls | Add rate limiting and session revocation appropriate to an operator’s topology | Regression checks under retries, token rotation and session termination |

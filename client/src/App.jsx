@@ -2,66 +2,48 @@ import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import Chat from "./pages/Chat";
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { setUserinfo } from "./reduxStore/slices/auth-slice";
-import { apiJson, apiUrl } from "../services/apiJson";
+import { apiJson } from "../services/apiJson";
 import { setGroupIds, setGroupinfo } from "./reduxStore/slices/group-slice";
-import axios from "axios";
 
 import { setSocketRef } from "./reduxStore/slices/socketInfo";
 import { io } from "socket.io-client";
 import VideoPlayer from "./pages/Test";
 
 
-export const getgroupData = async(userId, dispatch, socket)=>{
-  
-  const groupdata = await axios.post(`${apiUrl}/api/v1/getGroupinfo`, { userId: userId });
-  console.log("group api data",groupdata.data.data)
-
-        if (groupdata.data && groupdata.data.data) {
-          dispatch(setGroupinfo(groupdata.data.data));
-        } else {
-          console.error("Failed to fetch group data");
-        }
-
-        const groupIds = [];
-        groupdata.data.data.forEach(group => {
-          groupIds.push(group.groupId);
-        });
-        dispatch(setGroupIds(groupIds))
-        // console.log(socket);
-        socket.emit("join-groups", groupIds)
-        
-        
-        
+export async function getgroupData(userId, dispatch, socket) {
+  const { data } = await apiJson.post(`/api/v1/getGroupinfo`, { userId });
+  dispatch(setGroupinfo(data.data));
+  const groupIds = data.data.map((group) => group.groupId);
+  dispatch(setGroupIds(groupIds));
+  socket.emit("join-groups", groupIds);
 }
 
-export const gettingData =  async(dispatch, navigate, location, socket) => {
-  console.log("getting data function call");
-  if (localStorage.getItem("token")) {
-    console.log("token found");
-    const response = await apiJson.get(`${apiUrl}/api/v1/getUserInfo`, {});
-    console.log("userinfo retrive",response.data.data)
-    if (response.data.data.profileSetup) {
-       dispatch(setUserinfo(response.data.data));
-        console.log("inside the profilestatus check")
-      
-      // console.log(response);
-      // await getgroupData(response.data.data.userId)
-      await getgroupData(response.data.data.userId, dispatch, socket)
-      if (location.pathname === '/') {
-        navigate("/chat");
-      } else {
-        navigate(location.pathname);
-      }
-    } else {
+export async function gettingData(dispatch, navigate, location, socket) {
+  if (!localStorage.getItem("token")) {
+    navigate("/auth");
+    return;
+  }
+
+  try {
+    const { data } = await apiJson.get(`/api/v1/getUserInfo`);
+    if (!data.data.profileSetup) {
       navigate("/profile");
+      return;
     }
-  } else {
+    dispatch(setUserinfo(data.data));
+    if (!socket.connected) socket.connect();
+    await getgroupData(data.data.userId, dispatch, socket);
+    if (["/", "/auth", "/profile"].includes(location.pathname)) navigate("/chat");
+  } catch (error) {
+    if (error.response?.status !== 401) throw error;
+    localStorage.removeItem("token");
+    socket.disconnect();
     navigate("/auth");
   }
-};
+}
 
 function App() {
   //way to get the userinfo from redux store
@@ -76,11 +58,13 @@ function App() {
   useEffect(() => {
     socket.current = io(import.meta.env.VITE_BASE_URL, {
       transports: ['websocket'],
+      autoConnect: false,
+      auth: (callback) => callback({ token: localStorage.getItem("token") }),
       path: '/socket.io',
       withCredentials:true
     }); // Initialize socket connection
     dispatch(setSocketRef(socket.current))
-    gettingData(dispatch, navigate, location, socket.current);
+    gettingData(dispatch, navigate, location, socket.current).catch(() => navigate("/auth"));
     return ()=>{
       socket.current.disconnect(() => {
         console.log("Disconnected from server");
@@ -88,6 +72,11 @@ function App() {
     }
 
   }, []);
+
+  useEffect(() => {
+    document.title = ({ "/auth": "Sign in", "/chat": "Chats", "/profile": "Profile" })[location.pathname] ? (({ "/auth": "Sign in", "/chat": "Chats", "/profile": "Profile" })[location.pathname] + " | ChatterSphere") : "ChatterSphere | Real-Time Communication";
+    document.querySelector('meta[name=robots]')?.setAttribute("content", "noindex, nofollow");
+  }, [location.pathname]);
 
   return (
     <>

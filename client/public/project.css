@@ -1,0 +1,21 @@
+body:has(.project-info) {
+  margin: 0;
+  background: #0f172a;
+  color: #f1f5f9;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+.project-info {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 8vw, 6rem) 1.25rem;
+}
+.project-info h1 {
+  margin: .45em 0 0;
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  line-height: 1.1;
+}
+.project-info .project-subtitle { color: #86efac; font-weight: 650; }
+.project-info footer { margin-top: 2rem; border-top: 1px solid #475569; }
+.project-info nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+.project-info a { color: #86efac; }

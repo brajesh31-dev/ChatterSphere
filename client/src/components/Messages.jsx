@@ -1,10 +1,10 @@
+import PropTypes from "prop-types";
 import {Box, Button, Modal, Radio } from "@mui/material";
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { SetMessage } from "../reduxStore/slices/message-slice";
 import TelegramIcon from "@mui/icons-material/Telegram";
-import { apiUrl } from "../../services/apiJson";
-import axios from "axios";
+import { apiJson, apiUrl } from "../../services/apiJson";
 
 
 import IconButton from "@mui/material/IconButton";
@@ -42,24 +42,19 @@ const Messages = ({ upcomingM, setUM, socket }) => {
 
   const dispatch = useDispatch();
 
-  /// upcomming messages from other person
-  const handleUpcomingM = () => {
-    if (upcomingM.content.trim()) {
-      
-      setRecivedMessage((prev) => [...prev, upcomingM]);
-      setUM((prev) => ({ ...prev, content: "" }));
-    }
-  };
   useEffect(() => {
-    handleUpcomingM();
-  }, [upcomingM]);
-
-  // *******************************
+    if (upcomingM.groupId === groupId && upcomingM.content.trim()) {
+      setRecivedMessage((previous) => previous.some(({ id }) => id === upcomingM.id)
+        ? previous
+        : [...previous, upcomingM]);
+      setUM((previous) => ({ ...previous, content: "" }));
+    }
+  }, [groupId, setUM, upcomingM]);
 
   //message sender
   const handleSend = async () => {
     if (messages.content.trim()) {
-      const response = await axios.post(`${apiUrl}/api/v1/createMessage`, {
+      const response = await apiJson.post(`${apiUrl}/api/v1/createMessage`, {
         message: messages,
       });
        setRecivedMessage((prev) => [...prev, response.data.messageData]);
@@ -101,56 +96,47 @@ const Messages = ({ upcomingM, setUM, socket }) => {
   const handleMessageDelete = async (id) => {
     if (deleteStatus) {
       if (deleteStatus == "deleteForMe") {
-        const response = await axios.post(`${apiUrl}/api/v1/deleteMessage`, {
+        await apiJson.post(`${apiUrl}/api/v1/deleteMessage`, {
           deleteFromUserId: userdata.userId,
           messageId: id,
         });
         setNotMine(false);
       } else if (deleteStatus == "deleteForEveryone") {
-        const response = await axios.post(`${apiUrl}/api/v1/deleteMessage`, {
+        await apiJson.post(`${apiUrl}/api/v1/deleteMessage`, {
           deleteFromEveryOne: true,
           messageId: id,
         });
 
         socket.emit("deletedFromEveryOne", groupId);
       }
-      previousMessage();
-    }
-  };
-
-  const previousMessage = async () => {
-    setRecivedMessage([]);
-    if (groupId) {
-      const response = await axios.post(`${apiUrl}/api/v1/getPrevPrivateChat`, {
-        groupId: groupId,
-      });
-      const data = response.data.data;
-      // setRecivedMessage([])
-      setRecivedMessage([...data]);
+      setRefresh((previous) => !previous);
     }
   };
 
   const [refresh, setRefresh] = useState(false);
   useEffect(() => {
-    previousMessage();
+    setRecivedMessage([]);
+    if (!groupId) return;
+    const controller = new AbortController();
+    apiJson.post("/api/v1/getPrevPrivateChat", { groupId }, { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setRecivedMessage((previous) => {
+          const stored = new Set(data.data.map(({ id }) => id));
+          return [...data.data, ...previous.filter(({ id }) => !stored.has(id))];
+        });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) console.error("Failed to load the conversation", error.response?.status);
+      });
+    return () => controller.abort();
   }, [groupId, refresh]);
 
   useEffect(() => {
-    if(socket){
-
-      socket.on("deleteMessage", () => {
-        setRefresh(!refresh);
-      });
-    }
-  },[socket]);
-
-
-
-   
-  
-  
-
-
+    if (!socket) return;
+    const onDelete = () => setRefresh((previous) => !previous);
+    socket.on("deleteMessage", onDelete);
+    return () => socket.off("deleteMessage", onDelete);
+  }, [socket]);
 
  //menu for delete message
   const [anchorElMenu, setAnchorElMenu] = React.useState(null);
@@ -358,4 +344,5 @@ const Messages = ({ upcomingM, setUM, socket }) => {
   );
 };
 
+Messages.propTypes = { upcomingM: PropTypes.shape({ content: PropTypes.string, groupId: PropTypes.string, id: PropTypes.number }).isRequired, setUM: PropTypes.func.isRequired, socket: PropTypes.object };
 export default Messages;

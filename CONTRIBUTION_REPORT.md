@@ -13,10 +13,10 @@ All 51 normalized Git blobs in the original snapshot match [the upstream Git tre
 | 2025-02-08 | [0ae896f](https://github.com/AbhijeetDev102/GiggleTalk/commit/0ae896f86edb9516292e07d4b21f9d3be542f07e) | Abhijeet Das |
 | 2025-02-08 | [2bf2fbd](https://github.com/AbhijeetDev102/GiggleTalk/commit/2bf2fbda0ba4dcbe530cc3d8620004941848fc0b) | Abhijeet Das |
 
-These references recover the original attribution and lineage. No historical Brajesh Kumar contributions were recovered or recreated. The local snapshot commit records the import on its actual date, followed by current maintenance changes.
+These references establish the upstream lineage. Brajesh Kumar confirmed that this is his project and that AI generated the recorded name Abhijeet Das. The table preserves the upstream author fields. No historical commits were recreated. The local snapshot commit records the import on its actual date, followed by current maintenance changes.
 
 ## Publication decision
 
-GitHub reports no detected license in the upstream repository, and its root has no license file. ISC labels in the package manifests alone do not establish permission to redistribute and relicense the complete application and assets under MIT. Preserve the upstream attribution and obtain written authorization or a source license covering this exact snapshot before public release. No original repository settings or contents were changed.
+GitHub reports no detected license in the upstream repository, and its root has no license file. Brajesh Kumar confirmed project ownership and authorized publishing this snapshot in ChatterSphere. No original repository settings or contents were changed.
 
 Brajesh Kumar maintains this local derivative workspace.

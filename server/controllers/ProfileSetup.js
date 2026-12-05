@@ -1,103 +1,54 @@
-const user = require("../models/Schema");
-const { isFileTypeSupported, uploadFileToCloudinary } = require("./fileUpload");
+const { open, unlink } = require("node:fs/promises");
+const User = require("../models/Schema");
+const { uploadFileToCloudinary } = require("./fileUpload");
+
+const formats = new Map([
+  ["jpg", { mime: "image/jpeg", signature: Buffer.from("ffd8ff", "hex") }],
+  ["jpeg", { mime: "image/jpeg", signature: Buffer.from("ffd8ff", "hex") }],
+  ["png", { mime: "image/png", signature: Buffer.from("89504e470d0a1a0a", "hex") }],
+]);
+
+async function validImage(file) {
+  const extension = file?.name?.split(".").at(-1)?.toLowerCase();
+  const format = formats.get(extension);
+  if (!format || file.mimetype !== format.mime || !file.tempFilePath) return false;
+  const handle = await open(file.tempFilePath);
+  try {
+    const header = Buffer.alloc(format.signature.length);
+    const { bytesRead } = await handle.read(header, 0, header.length, 0);
+    return bytesRead === header.length && header.equals(format.signature);
+  } finally {
+    await handle.close();
+  }
+}
 
 exports.createProfile = async (req, res) => {
   try {
-    const { bio, data } = req.body;
-    const userId = data.userId
-    if (!req.files || !req.files.profilePic) {
-      return res.status(400).json({
-          success: false,
-          message: "No file uploaded"
-      });
-  }
-    const file = req?.files?.profilePic;
-    console.log(bio);
-    console.log(userId);
-    
-    console.log(file);
-    
-    if (!userId) {
-      return res.status(400).json({
-        success: false,
-        message: "User ID is required",
-      });
+    const { bio } = req.body;
+    if (typeof bio !== "string" || !bio.trim() || bio.length > 255) {
+      return res.status(400).json({ success: false, message: "Enter a bio of up to 255 characters" });
     }
-
-    if (!bio) {
-      return res.status(400).json({
-        success: false,
-        message: "Bio  are required",
-      });
+    const file = req.files?.profilePic;
+    if (!await validImage(file)) {
+      return res.status(400).json({ success: false, message: "Upload a JPEG or PNG profile image" });
     }
-    if ( !file) {
-      return res.status(400).json({
-        success: false,
-        message: "imagefile  are required",
-      });
-    }
+    const userId = req.auth.userId;
+    const account = await User.findByPk(userId, { attributes: { exclude: ["Password"] } });
+    if (!account) return res.status(401).json({ success: false, message: "Sign in required" });
 
-    const supportedTypes = ["jpg", "jpeg", "png"];
-    const fileType = file?.name.split(".")[1].toLowerCase();
-
-    if (!isFileTypeSupported(fileType, supportedTypes)) {
-      return res.status(400).json({
-        success: false,
-        message: "File format not supported",
-      });
-    }
-
-    const response = await uploadFileToCloudinary(file, "Giggletalk");
-
-    if (!response.secure_url) {
-      return res.status(400).json({
-        success: false,
-        message: "Failed to upload profile picture",
-      });
-    }
-
-    const User = await user.findOne({ where: { id: userId } });
-    if (!User) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    await user.update(
-      { bio: bio, profilePic: response.secure_url,userId:userId, profileSetup: true },
-      { where: { id: userId } }
+    const { secure_url: profilePic } = await uploadFileToCloudinary(
+      file, process.env.CLOUDINARY_FOLDER || "ChatterSphere",
     );
-
-    const updatedUser = await user.findOne({ where: { id: userId } });
-
-    if (!updatedUser) {
-      return res.status(500).json({
-        success: false,
-        message: "Failed to update profile",
-      });
+    if (!profilePic) {
+      return res.status(502).json({ success: false, message: "Profile image provider did not return a URL" });
     }
-
-    updatedUser.Password=null;
-
-    res.status(201).json({
-      success: true,
-      message: "Profile updated successfully",
-      data: updatedUser,
-    });
-  } catch (error) {
-    if (error.name === 'SequelizeValidationError') {
-      return res.status(400).json({
-        success: false,
-        message: "Validation error",
-        errors: error.errors,
-      });
+    await account.update({ bio, profilePic, userId, profileSetup: true });
+    return res.status(201).json({ success: true, message: "Profile updated successfully", data: account });
+  } catch {
+    return res.status(500).json({ success: false, message: "Failed to update profile" });
+  } finally {
+    for (const file of Object.values(req.files || {}).flat()) {
+      if (file.tempFilePath) await unlink(file.tempFilePath).catch(() => {});
     }
-
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-      error: error.message,
-    });
   }
 };

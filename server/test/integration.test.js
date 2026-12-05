@@ -18,13 +18,17 @@ test("accounts, MySQL persistence and private real-time delivery", { timeout: 25
     env: { ...process.env, PORT: String(port), PEER_PORT: "off" },
     stdio: ["ignore", "pipe", "pipe"],
   });
+  let startupErrors = "";
+  server.stderr.setEncoding("utf8").on("data", (chunk) => {
+    startupErrors = (startupErrors + chunk).slice(-1500);
+  });
   t.after(() => server.kill());
   const base = "http://127.0.0.1:" + port;
   for (let retry = 0; retry < 80; retry++) {
-    if (server.exitCode !== null) assert.fail("Backend exited before readiness");
+    if (server.exitCode !== null) assert.fail("Backend exited before readiness. " + startupErrors);
     const health = await fetch(base + "/healthz").catch(() => null);
     if (health?.ok) break;
-    if (retry === 79) assert.fail("Backend readiness timed out");
+    if (retry === 79) assert.fail("Backend readiness timed out. " + startupErrors);
     await delay(150);
   }
 

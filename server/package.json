@@ -9,7 +9,7 @@
   },
   "keywords": [],
   "author": "Brajesh Kumar",
-  "license": "ISC",
+  "license": "MIT",
   "description": "Express and Socket.IO service for ChatterSphere",
   "dependencies": {
     "bcrypt": "^6.0.0",

@@ -1,9 +1,9 @@
 import { Avatar } from "@mui/material";
-import React, { useRef } from "react";
-import CallIcon from "@mui/icons-material/Call";
+import PropTypes from "prop-types";
+
 import VideoCallIcon from "@mui/icons-material/VideoCall";
 import {
-  setCallMade,
+  setCallMade, setCallEnd, setIncommingPeerInstance,
   setMyVideoStream,
   setOtherVideoStream,
 } from "../reduxStore/slices/call-slice";
@@ -15,36 +15,26 @@ const UserBar = ({ group }) => {
   const remotePeerIdList = useSelector((state) => state.call.remotePeerIdList);
   const peer = useSelector((state) => state.call.peer);
   const groupId = useSelector((state) => state.socket.groupId);
-  const groupinfo = useSelector((state) => state.group.groupinfo);
-  // function to make a call using webrtc
-  const call = (remotePeerIdList) => {
-    dispatch(setCallMade(true));
-    navigator.mediaDevices
-      .getUserMedia({ video: true, audio: true })
-      .then((stream) => {
-        dispatch(setMyVideoStream(stream));
-
-
-        socket.emit("callData" , {groupId})
-
-        const obj = remotePeerIdList.find(
-          (remotePeerId) => remotePeerId.groupId === groupId
-        );
-        if (obj) {
-        
-          
-          const call = peer.call(obj.peerId, stream);
-
-          call.on("stream", (remoteStream) => {
-            dispatch(setOtherVideoStream(remoteStream));
-          });
-        } else {
-          console.log("No matching remote peer ID found");
-        }
-      })
-      .catch((err) => {
-        console.log("Failed to get local stream", err);
-      });
+    // function to make a call using webrtc
+  const remotePeer = remotePeerIdList?.find((entry) => entry.groupId === groupId);
+  const call = async () => {
+    if (!remotePeer || !peer || !navigator.mediaDevices) return;
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      const connection = peer.call(remotePeer.peerId, stream);
+      if (!connection) throw new Error("Peer connection unavailable");
+      connection.on("stream", (remoteStream) => dispatch(setOtherVideoStream(remoteStream)));
+      connection.on("close", () => dispatch(setCallEnd(true)));
+      connection.on("error", () => dispatch(setCallEnd(true)));
+      dispatch(setCallEnd(false));
+      dispatch(setIncommingPeerInstance(connection));
+      dispatch(setMyVideoStream(stream));
+      dispatch(setCallMade(true));
+      socket?.emit("callData", { groupId });
+    } catch {
+      stream?.getTracks().forEach((track) => track.stop());
+    }
   };
 
   return (
@@ -58,15 +48,9 @@ const UserBar = ({ group }) => {
         <h2 className="text-slate-300 text-xl">{group.groupName}</h2>
       </div>
       <div className="flex">
-        {/* <button
+                <button
           className="theme-sm text-white rounded-2xl p-2 h-full w-16 flex justify-center items-center theme-hover"
-          onClick={() => call(remotePeerIdList)}
-        >
-          <CallIcon />
-        </button> */}
-        <button
-          className="theme-sm text-white rounded-2xl p-2 h-full w-16 flex justify-center items-center theme-hover"
-          onClick={() => call(remotePeerIdList)}
+          aria-label="Start video call" onClick={call} disabled={!remotePeer || !peer}
         >
           <VideoCallIcon />
         </button>
@@ -75,4 +59,4 @@ const UserBar = ({ group }) => {
   );
 };
 
-export default UserBar;
+UserBar.propTypes = { group: PropTypes.shape({ groupName: PropTypes.string, groupDP: PropTypes.string }).isRequired }; export default UserBar;

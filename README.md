@@ -74,6 +74,6 @@ The packages use version `0.1.0` for the local candidate. See [CHANGELOG.md](CHA
 The public repository has the project description, topics and private vulnerability reporting. Deployment and release verification are tracked in GitHub Actions.
 <!-- CHATTERSPHERE_STATUS_END -->
 
-## Attribution
+## License and attribution
 
-Brajesh Kumar maintains this workspace. All 51 original files match the upstream snapshot. Brajesh Kumar confirmed ownership and explained the recorded upstream author name. The source snapshot contains ISC package metadata and no root license file. See [CONTRIBUTION_REPORT.md](CONTRIBUTION_REPORT.md) for the provenance and publication decision.
+ChatterSphere is distributed under the [MIT License](LICENSE). Copyright © 2026 Brajesh Kumar. See [AUTHORS.md](AUTHORS.md) for project ownership and [the contribution record](CONTRIBUTION_REPORT.md) for source provenance.

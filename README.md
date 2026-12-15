@@ -75,10 +75,10 @@ The packages use version `0.1.0` for the local candidate. See [CHANGELOG.md](CHA
 <!-- CHATTERSPHERE_STATUS_START -->
 | Check | Recorded status |
 | --- | --- |
-| Reviewed source commit | `234951b7f636` |
+| Reviewed source commit | `423dc733301d` |
 | Stars / forks | 0 / 0 |
-| Frontend build, backend integration, dependency audits and generated documentation site | [success](https://github.com/brajesh31-dev/ChatterSphere/actions/runs/47535714956) |
-| Pages | [success](https://github.com/brajesh31-dev/ChatterSphere/actions/runs/47535714981) |
+| Frontend build, backend integration, dependency audits and generated documentation site | [success](https://github.com/brajesh31-dev/ChatterSphere/actions/runs/49482526990) |
+| Pages | [success](https://github.com/brajesh31-dev/ChatterSphere/actions/runs/49482526989) |
 | Release | No published release |
 | CDN | No published release |
 <!-- CHATTERSPHERE_STATUS_END -->

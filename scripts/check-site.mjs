@@ -3,11 +3,20 @@ import { readFile } from "node:fs/promises";
 
 const canonical = "https://brajesh31-dev.github.io/ChatterSphere/";
 const deployed = process.argv.includes("--deployed");
+const expectedSha = process.env.EXPECTED_SHA;
+if (deployed) {
+  assert.match(expectedSha ?? "", /^[a-f0-9]{40}$/, "Set EXPECTED_SHA to the expected deployed commit.");
+}
 async function read(path) {
   if (!deployed) return readFile(new URL("../client/dist/" + path, import.meta.url));
-  const response = await fetch(new URL(path, canonical), { signal: AbortSignal.timeout(15000) });
+  const response = await fetch(new URL(path, canonical), { signal: AbortSignal.timeout(15000), redirect: "error" });
   assert.ok(response.ok, path + " returned HTTP " + response.status);
   return Buffer.from(await response.arrayBuffer());
+}
+
+if (deployed) {
+  const actual = (await read("revision.txt")).toString().trim();
+  assert.equal(actual, expectedSha, "The live site is not serving the expected revision.");
 }
 
 const html = (await read("index.html")).toString();

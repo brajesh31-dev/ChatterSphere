@@ -11,7 +11,7 @@ Use [.env.example](.env.example) with a dedicated MySQL database. From this dire
 [app.js](app.js) configures origin CORS, bounded JSON parsing, API routing, error responses and the health endpoint. [router.js](routers/router.js) attaches JWT validation to private requests before controller execution. Only the profile route parses multipart file uploads.
 
 - [Auth controller](controllers/Auth.js) reads accounts, hashes or compares passwords and issues JWTs.
-- [Profile controller](controllers/ProfileSetup.js) validates upload size and format, uploads a profile image, updates the account and deletes temporary files.
+- [Profile controller](controllers/ProfileSetup.js) validates upload size and format, streams bounded image bytes to Cloudinary without choosing a filesystem path, then updates the account.
 - [Chat controller](controllers/SingleChatController.js) centralizes conversation membership, persists text and handles deletion.
 - [Socket handler](SocketIO/socket.js) checks the signed handshake and conversation membership before forwarding events.
 - [Database config](config/dbConnect.js) configures a MySQL connection. [Cloudinary config](config/cloudinary.js) reads provider credentials.

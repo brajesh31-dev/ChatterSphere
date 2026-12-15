@@ -2,7 +2,7 @@ const cloudinary = require("cloudinary").v2
 
 require("dotenv").config();
 
-const uploadFileToCloudinary = async (file, folder, quality) => {
+const uploadFileToCloudinary = async (bytes, folder, quality) => {
   const options = { folder };
 
   if (quality) {
@@ -10,7 +10,15 @@ const uploadFileToCloudinary = async (file, folder, quality) => {
   }
 
   options.resource_type = "image";
-  return await cloudinary.uploader.upload(file.tempFilePath, options);
+  if (!Buffer.isBuffer(bytes)) throw new TypeError("Expected image bytes");
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(options, (error, result) => {
+      if (error) reject(error);
+      else resolve(result);
+    });
+    stream.on("error", reject);
+    stream.end(bytes);
+  });
 };
 
 module.exports= { uploadFileToCloudinary };

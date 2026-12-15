@@ -13,3 +13,5 @@
 | [Privacy](../PRIVACY.md) | Data inventory, retention and external services | [API controllers](../server/controllers) |
 
 Start with [operations](operations.md) for setup. When updating a protocol, revise its reference and exercise the integration test against MySQL before writing release notes.
+
+For messages that do not arrive or calls that connect without media, use [connection troubleshooting](connection-troubleshooting.md) to isolate the failing layer before changing settings.

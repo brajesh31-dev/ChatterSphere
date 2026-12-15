@@ -45,6 +45,7 @@ assert.equal(graph.find((entity) => entity["@type"] === "SoftwareApplication").m
 assert.ok((await read("sitemap.xml")).toString().includes("<loc>" + canonical + "</loc>"));
 assert.ok((await read("robots.txt")).toString().includes("Sitemap: " + canonical + "sitemap.xml"));
 assert.ok((await read("chattersphere.svg")).toString().includes("<svg"));
+assert.match((await read("project.css")).toString(), /\.project-info/);
 assert.equal((await read("social-preview.png")).subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
 assert.doesNotMatch(html, /giggletalk|testresponse|vite \+ react|vite\.svg/i);
 console.log("Validated project identity, crawl files, social assets and JSON-LD.");

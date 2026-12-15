@@ -15,6 +15,8 @@ function validImage(file) {
   return file.data.subarray(0, format.signature.length).equals(format.signature);
 }
 
+exports.validImage = validImage;
+
 exports.createProfile = async (req, res) => {
   try {
     const { bio } = req.body;

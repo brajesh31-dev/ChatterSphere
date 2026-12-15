@@ -56,7 +56,7 @@ Use an isolated MySQL instance for integration tests, with network access limite
 | Browser sees a CORS error | Exact origin and protocol, including dev port; Pages project path is excluded from the origin |
 | Sign-in works, then session is rejected | Token expiry and the server key used to issue the token; sign in again after upgrading old tokens |
 | No chats | Check profile completion, target email and whether both test accounts are present in the same database |
-| Image upload fails | JPEG or PNG signature, 5 MiB limit, writable system temporary directory and Cloudinary credentials |
+| Image upload fails | JPEG or PNG signature, 5 MiB limit and Cloudinary credentials |
 | History works, live updates fail | Socket transport, token handshake and room join state |
 | Calls are silent | Separate signaling health from browser permissions and ICE reachability |
 

@@ -2,7 +2,7 @@
 
 ## Deployment surfaces
 
-The [Pages workflow](../.github/workflows/deploy-pages.yml) builds a public project information page. The expected URL is `https://brajesh31-dev.github.io/ChatterSphere/`. The workflow uploads the build with the project basename and verifies the public root after the official deploy action returns.
+The [Pages workflow](../.github/workflows/deploy-pages.yml) builds a public project information page. The expected URL is `https://brajesh31-dev.github.io/ChatterSphere/`. The workflow uploads the build with the project basename and checks `revision.txt` against the expected source commit before verifying the public page and assets. This distinguishes a reachable site from the just-deployed revision.
 
 An interactive build requires a host that serves React’s history fallback, plus a backend reachable under the URL in `VITE_BASE_URL`. The API host needs WebSocket upgrades, MySQL credentials, persistent database access, TLS and Cloudinary configuration. Set `FRONT_END_BASEURL` to the exact frontend origin. Provide a TLS-compatible PeerServer URL if the deployment uses custom signaling. GitHub Pages is a static hosting surface.
 
@@ -10,7 +10,7 @@ An interactive build requires a host that serves React’s history fallback, plu
 
 [index.html](../client/index.html) provides the description, canonical URL, author, theme, social metadata, visible maintainer identity and a JSON-LD graph for Person, WebSite, WebPage, SoftwareApplication and SoftwareSourceCode. Person references use the stable portfolio identifier. Static [robots](../client/public/robots.txt) and [sitemap](../client/public/sitemap.xml) describe the single intended index page. The [404 response body](../client/public/404.html) includes a noindex directive and a project home link. The full application applies noindex to client-rendered screens and relies on authentication for private information.
 
-Run `node scripts/check-site.mjs` against a fresh Vite build and `node scripts/check-site.mjs --deployed` after publishing. See [check-site.mjs](../scripts/check-site.mjs) for metadata, structured data, asset and brand assertions. For indexing claims, use evidence from a search provider’s official verification interface.
+Run `node scripts/check-site.mjs` against a fresh Vite build and `EXPECTED_SHA=FULL_COMMIT_SHA node scripts/check-site.mjs --deployed` after publishing. See [check-site.mjs](../scripts/check-site.mjs) for metadata, structured data, asset and brand assertions. For indexing claims, use evidence from a search provider’s official verification interface.
 
 ## Release
 

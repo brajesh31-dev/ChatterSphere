@@ -2,7 +2,9 @@
 
 ![ChatterSphere — Real-Time Communication Platform](client/public/social-preview.png)
 
-ChatterSphere is a real-time chat application with a React frontend, Express API, Socket.IO messaging, MySQL persistence and PeerJS communication. Connect. Communicate. Stay together.
+ChatterSphere is a real-time chat application with a React frontend, Express API, Socket.IO messaging, MySQL persistence and PeerJS communication. The full-stack app stores messages, sends live updates, and uses PeerJS for browser calls.
+
+[🌐 Public project preview](https://brajesh31-dev.github.io/ChatterSphere/) · [📚 Documentation](docs/README.md) · [🛠 Chat and calls troubleshooting](docs/connection-troubleshooting.md) · [♿ Accessibility](ACCESSIBILITY.md)
 
 Maintained by Brajesh Kumar, also known online as Brajesh, brajesh31 and brajesh31-dev. Brajesh Kumar’s developer work covers AI, full-stack products and developer experience. [Brajesh Kumar on GitHub](https://github.com/brajesh31-dev) · [Portfolio](https://brajesh31.com) · [LinkedIn](https://www.linkedin.com/in/brajesh-kumar-9b58651a8) · [X](https://x.com/lord_Brajesh) · [YouTube](https://www.youtube.com/@lifebetweencommit)
 
@@ -35,7 +37,7 @@ npm ci --prefix server
 npm start --prefix server
 ```
 
-Run `npm run dev --prefix client` in a second terminal and visit `http://localhost:5173`. Verify Express at `http://localhost:8000/healthz`. See the [operations guide](docs/operations.md) for provisioned MySQL, startup order, test commands, configuration and recovery.
+Run `npm run dev --prefix client` in a second terminal and visit `http://localhost:5173`. Verify Express at `http://localhost:8000/healthz`. See the [operations guide](docs/operations.md) for MySQL provisioning, startup order and test configuration. If chat loads but real-time updates or calls fail, follow the [connection checklist](docs/connection-troubleshooting.md) to identify which layer failed.
 
 ## Architecture and boundaries
 

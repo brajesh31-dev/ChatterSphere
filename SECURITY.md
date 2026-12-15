@@ -6,11 +6,11 @@ JWT middleware validates an HS256 signature, expiry and numeric account identity
 
 Passwords are hashed with bcrypt. Public login responses use a generic credential message. The server checks a conversation’s participants before private reads or writes and checks sender ownership before deletion for everyone. Socket.IO independently validates the handshake, checks room membership against MySQL and reads persisted message data before forwarding a notification. CORS restricts browser origins. Bearer tokens and server-side access checks govern private data.
 
-Profile uploads require login before multipart parsing. The route uses a 5 MiB limit, restricts accepted types to JPEG and PNG, checks the leading file signature, passes files to Cloudinary as images and cleans its temporary copy. Cloudinary returns public-facing image URLs suitable for profile images. Review provider object access and retention before deployment.
+Profile uploads require login before multipart parsing. The route uses a 5 MiB limit, restricts accepted types to JPEG and PNG, checks the leading file signature, buffers the bounded image in memory, then streams the bytes to Cloudinary without opening an upload-supplied file path. Cloudinary returns public-facing image URLs suitable for profile images. Review provider object access and retention before deployment.
 
 ## Remaining risks
 
-- No application-level distributed rate limiting, verified email workflow or session revocation endpoint.
+- The REST API and account endpoints have local per-client rate limits. The counters are in-process, not shared across instances, and do not cover Socket.IO or PeerServer. Configure a trusted reverse proxy and shared limits before scaling; do not blindly trust forwarded addresses. Verified email and session revocation are not implemented.
 - No explicit SQL uniqueness constraints for account email or legacy conversation keys. Migrate verified data before adding constraints.
 - Presence and member-supplied peer identifiers are convenience signals. The standalone PeerServer does not enforce the app JWT or room membership.
 - Camera and microphone permissions are controlled by the browser. A configured TURN service and cross-network call checks are still needed for a reliable public rollout.

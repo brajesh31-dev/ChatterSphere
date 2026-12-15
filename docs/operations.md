@@ -61,3 +61,22 @@ Use an isolated MySQL instance for integration tests, with network access limite
 | Calls are silent | Separate signaling health from browser permissions and ICE reachability |
 
 See [REST contract](api.md), [real-time contract](realtime.md) and [deployment](delivery.md).
+
+## Dependency changes and private chat checks
+
+Review the client and server locks together when changing Socket.IO. The
+backend integration job creates a dedicated MySQL test database and synthetic
+accounts to exercise authentication, session ownership, private delivery, and
+per-user deletion. Run it against an isolated database, never a production
+chat store. The Pages build checks the static project page, not the backend
+API or private messaging feature.
+
+This maintenance pass keeps the Express 4 runtime while adopting compatible
+updates around it. A move to Express 5 deserves its own review of routing,
+middlewares, errors and the local PeerServer integration. An npm audit and a
+passing synthetic chat test do not establish production call or media parity
+for a major framework migration.
+
+The proposed nodemon 3.1.14 update was not adopted: the resolved tree
+introduced moderate minimatch advisories. The earlier tested nodemon lock
+stays in place until a clean compatible dependency resolves.
